@@ -1,0 +1,42 @@
+# Node
+node_modules/
+.dist/
+dist/
+.tmp/
+.nyc_output/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env/Secrets
+.env
+.env.*
+!.env.example
+
+# Playwright artifacts
+playwright-report/
+playwright/.cache/
+
+# Data and artifacts
+/data/*
+!/data/.gitkeep
+!/data/extracted/
+/data/extracted/*
+!/data/screenshots/
+/data/screenshots/*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/

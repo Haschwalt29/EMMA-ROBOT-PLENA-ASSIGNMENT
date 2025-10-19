@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+// Ensure values in .env override any pre-set environment variables in the shell
+dotenv.config({ override: true });
 
 export interface AppConfig {
   KAGGLE_EMAIL: string;

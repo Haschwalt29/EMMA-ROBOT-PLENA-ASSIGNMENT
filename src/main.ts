@@ -37,7 +37,7 @@ import AdmZip from 'adm-zip';
  * ```
  */
 function extractZipFile(zipPath: string): string {
-  logger.info('📦 Extracting ZIP file...');
+  logger.info('Extracting ZIP file...');
   
   const zip = new AdmZip(zipPath);
   const extractPath = path.join(path.dirname(zipPath), 'extracted');
@@ -49,11 +49,11 @@ function extractZipFile(zipPath: string): string {
   zip.extractAllTo(extractPath, true);
   
   const entries = zip.getEntries();
-  logger.info(`📁 Extracted ${entries.length} files:`);
+  logger.info(`Extracted ${entries.length} files:`);
   
   let csvFilePath = '';
   for (const entry of entries) {
-    logger.info(`   • ${entry.entryName} (${(entry.header.size / 1024 / 1024).toFixed(2)} MB)`);
+    logger.info(`File: ${entry.entryName} (${(entry.header.size / 1024 / 1024).toFixed(2)} MB)`);
     if (entry.entryName.endsWith('.csv') && entry.entryName.includes('full')) {
       csvFilePath = path.join(extractPath, entry.entryName);
     }
@@ -98,21 +98,21 @@ async function main() {
     await connectDB();
     
     logger.info('Starting Kaggle dataset download...');
-    const zipPath = await downloadKaggleDataset({ headless: false });
+    const zipPath = await downloadKaggleDataset({ headless: true });
     logger.info(`✅ Kaggle ZIP downloaded at: ${zipPath}`);
     
     const csvPath = extractZipFile(zipPath);
     
-    logger.info('📥 Importing records into database...');
+    logger.info('Importing records into database...');
     await importBabyNames(csvPath);
     
     await displaySampleData(5);
     
-    logger.info('🚀 Starting HubSpot contact sync...');
+    logger.info('Starting HubSpot contact sync...');
     await syncContactsToHubspot();
     
     const syncStats = await getSyncStats();
-    logger.info('📊 Final Sync Statistics:');
+    logger.info('Final Sync Statistics:');
     logger.info(`   • Total contacts: ${syncStats.total}`);
     logger.info(`   • Synced to HubSpot: ${syncStats.synced}`);
     logger.info(`   • Failed: ${syncStats.failed}`);

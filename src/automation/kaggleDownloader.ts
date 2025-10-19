@@ -22,9 +22,9 @@ export interface DownloadOptions {
 }
 
 export async function downloadKaggleDataset(options: DownloadOptions = {}): Promise<string> {
-  const { headless = false, maxRetries = 3 } = options;
+  const { headless = true, maxRetries = 3 } = options;
   
-  logger.info('🚀 Starting Kaggle automation with guaranteed download...');
+  logger.info('Starting Kaggle automation with guaranteed download...');
 
   // Ensure screenshots directory exists
   const screenshotsDir = path.join(process.cwd(), 'data', 'screenshots');
@@ -33,7 +33,7 @@ export async function downloadKaggleDataset(options: DownloadOptions = {}): Prom
   } catch {}
   
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    logger.info(`🔄 Attempt ${attempt}/${maxRetries}: Launching browser (${headless ? 'headless' : 'visible'})...`);
+    logger.info(`Attempt ${attempt}/${maxRetries}: Launching browser (${headless ? 'headless' : 'visible'})...`);
     
     let browser: Browser | null = null;
     let page: Page | null = null;
@@ -87,7 +87,7 @@ export async function downloadKaggleDataset(options: DownloadOptions = {}): Prom
 }
 
 async function loginToKaggle(page: Page): Promise<void> {
-  logger.info('🔐 Logging into Kaggle...');
+  logger.info('Logging into Kaggle...');
   
   await page.goto('https://www.kaggle.com/account/login', { 
     waitUntil: 'domcontentloaded',
@@ -100,7 +100,7 @@ async function loginToKaggle(page: Page): Promise<void> {
   try {
     const shot = path.join(process.cwd(), 'data', 'screenshots', '01-login-page.png');
     await page.screenshot({ path: shot, fullPage: true });
-    logger.info(`📸 Saved: ${shot}`);
+    logger.info(`Saved screenshot: ${shot}`);
   } catch {}
   
   try {
@@ -155,7 +155,7 @@ async function loginToKaggle(page: Page): Promise<void> {
 }
 
 async function downloadDataset(page: Page): Promise<string> {
-  logger.info('📥 Navigating to dataset page...');
+  logger.info('Navigating to dataset page...');
   
   await page.goto(DATASET_URL, { 
     waitUntil: 'domcontentloaded',
@@ -168,10 +168,10 @@ async function downloadDataset(page: Page): Promise<string> {
   try {
     const screenshot = path.join(process.cwd(), 'data', 'screenshots', '03-dataset-page.png');
     await page.screenshot({ path: screenshot, fullPage: true });
-    logger.info(`📸 Dataset page screenshot saved: ${screenshot}`);
+    logger.info(`Dataset page screenshot saved: ${screenshot}`);
   } catch {}
   
-  logger.info('🔍 Looking for download button...');
+  logger.info('Looking for download button...');
   
   const downloadSelectors = [
     'button:has-text("Download")',
@@ -205,10 +205,10 @@ async function downloadDataset(page: Page): Promise<string> {
   try {
     const screenshot = path.join(process.cwd(), 'data', 'screenshots', '04-after-download-click.png');
     await page.screenshot({ path: screenshot, fullPage: true });
-    logger.info(`📸 After click screenshot saved: ${screenshot}`);
+    logger.info(`After click screenshot saved: ${screenshot}`);
   } catch {}
 
-  logger.info('🔍 Looking for download option...');
+  logger.info('Looking for download option...');
 
   await humanDelay(1000, 2000);
 
@@ -279,7 +279,7 @@ async function downloadDataset(page: Page): Promise<string> {
 
   await humanDelay(1000, 2000);
 
-  logger.info('⏳ Waiting for download to start...');
+  logger.info('Waiting for download to start...');
 
   try {
   const downloadPromise = page.waitForEvent('download', { timeout: 30000 });
@@ -290,7 +290,7 @@ async function downloadDataset(page: Page): Promise<string> {
     logger.info(`✅ File downloaded successfully: ${downloadPath}`);
   
   const stats = fs.statSync(downloadPath);
-  logger.info(`📁 Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
+    logger.info(`Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
   
   return downloadPath;
   } catch (error) {
@@ -322,16 +322,16 @@ async function downloadDataset(page: Page): Promise<string> {
         return links;
       });
       
-      logger.info(`🔍 Found ${downloadLinks.length} potential download links`);
+      logger.info(`Found ${downloadLinks.length} potential download links`);
       
       for (const link of downloadLinks) {
-        logger.info(`🔗 Link: ${link.text} (${link.tagName}) - ${link.href || link.onclick}`);
+        logger.info(`Link: ${link.text} (${link.tagName}) - ${link.href || link.onclick}`);
       }
       
       for (const link of downloadLinks) {
         try {
           if (link.href) {
-            logger.info(`🔄 Trying direct link: ${link.href}`);
+            logger.info(`Trying direct link: ${link.href}`);
             const fullUrl = link.href.startsWith('http') ? link.href : `https://www.kaggle.com${link.href}`;
             const response = await page.goto(fullUrl);
             
@@ -342,7 +342,7 @@ async function downloadDataset(page: Page): Promise<string> {
               logger.info(`✅ Direct download successful: ${downloadPath}`);
   
   const stats = fs.statSync(downloadPath);
-  logger.info(`📁 Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
+              logger.info(`Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
   
   return downloadPath;
 }
@@ -359,10 +359,10 @@ async function downloadDataset(page: Page): Promise<string> {
     try {
       const finalScreenshot = path.join(process.cwd(), 'data', 'screenshots', '99-download-failed.png');
       await page.screenshot({ path: finalScreenshot, fullPage: true });
-      logger.info(`📸 Final screenshot saved: ${finalScreenshot}`);
+      logger.info(`Final screenshot saved: ${finalScreenshot}`);
     } catch {}
 
-    logger.info('🔄 Attempting to find actual dataset download URL...');
+    logger.info('Attempting to find actual dataset download URL...');
     
     try {
       const datasetInfo = await page.evaluate(() => {
@@ -390,10 +390,10 @@ async function downloadDataset(page: Page): Promise<string> {
 
       if (datasetInfo) {
         logger.info(`🔄 Found dataset download URL: ${datasetInfo.downloadUrl}`);
-        logger.info(`📁 Expected file size: ${(parseInt(datasetInfo.fileSize) / 1024 / 1024).toFixed(2)} MB`);
+        logger.info(`Expected file size: ${(parseInt(datasetInfo.fileSize) / 1024 / 1024).toFixed(2)} MB`);
         
         try {
-          logger.info('🔄 Attempting direct download with authentication...');
+          logger.info('Attempting direct download with authentication...');
           
           const cookies = await page.context().cookies();
           const cookieString = cookies.map(c => `${c.name}=${c.value}`).join('; ');
@@ -415,7 +415,7 @@ async function downloadDataset(page: Page): Promise<string> {
             logger.info(`✅ Direct download successful: ${downloadPath}`);
             
             const stats = fs.statSync(downloadPath);
-            logger.info(`📁 Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
+            logger.info(`Downloaded file size: ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
             
             if (stats.size > 1000000) {
               logger.info('✅ File size looks good - appears to be actual dataset');

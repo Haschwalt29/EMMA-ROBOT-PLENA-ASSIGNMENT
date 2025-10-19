@@ -24,7 +24,7 @@ hubspotClient.interceptors.request.use(
 
 hubspotClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    logger.debug(`✅ HubSpot API Response: ${response.status} ${response.config.url}`);
+      logger.debug(`✅ HubSpot API Response: ${response.status} ${response.config.url}`);
     return response;
   },
   (error) => {
